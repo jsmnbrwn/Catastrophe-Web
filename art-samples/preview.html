@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CATastrophe - new art samples</title>
+<style>
+  body { margin: 0; padding: 24px; background: #2b2233; color: #fff0cf; font: 16px/1.5 "Segoe UI", sans-serif; }
+  main { max-width: 1440px; margin: auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 24px 0 8px; } p { margin: 0 0 12px; }
+  canvas { width: 100%; display: block; image-rendering: pixelated; border-radius: 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  button { font: inherit; font-weight: 600; padding: 8px 18px; border: 0; border-radius: 6px; background: #e8707a; color: #2b2233; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #fff0cf; }
+</style>
+</head>
+<body><main>
+  <h1>CATastrophe: old art and new art samples</h1>
+  <p>Nothing in your game has changed yet. <button id="smash">Smash everything</button></p>
+  <div class="pair"><div><h2>Old</h2><canvas id="oldScene" width="1400" height="1000"></canvas></div>
+  <div><h2>New</h2><canvas id="newScene" width="1400" height="1000"></canvas></div></div>
+  <h2>New cats: standing, walking, running, jumping</h2>
+  <canvas id="cats" width="1400" height="860"></canvas>
+</main>
+<script>
+const load = p => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("Could not load " + p)); i.src = p; });
+let broken = location.hash === "#smashed";
+document.getElementById("smash").onclick = e => { broken = !broken; e.target.textContent = broken ? "Put it back" : "Smash everything"; };
+const ctxOf = id => { const c = document.getElementById(id).getContext("2d"); c.imageSmoothingEnabled = false; return c; };
+const anims = { idle: 4, walk: 6, run: 6, jump: 3 }, coats = ["White", "Calico", "Gray", "Tortoise", "Black"];
+async function set(dir, name) { const o = {}; for (const a in anims) { o[a] = []; const count = dir === "new" && a === "idle" ? 20 : anims[a]; for (let i = 1; i <= count; i++) o[a].push(await load(`${dir}/sprites/${name}/${a} ${i}.png`)); } return o; }
+async function props(dir) { const o = {}; for (const n of ["vase1", "vase1A", "turkey", "turkeyA", "fish1", "fish1A", "Fridge", "Cupboard1"]) o[n] = await load(`${dir}/props/${n}.png`); o.bg = await load(`${dir}/images/kitchenBackground.png`); return o; }
+// x = left, y = the bottom edge the thing stands on
+const put = (g, im, s, x, y) => g.drawImage(im, Math.round(x), Math.round(y - im.height * s), im.width * s, im.height * s);
+async function start() {
+  const oldP = await props("old"), newP = await props("new"), oldCat = await set("old", "White"), cats = {};
+  for (const c of coats) cats[c] = await set("new", c);
+  const A = ctxOf("oldScene"), B = ctxOf("newScene"), C = ctxOf("cats");
+  function frame(t) {
+    const s = t / 1000, f = (list, fps) => list[Math.floor(s * fps) % list.length], x = (s * 170 + 330) % 1650 - 225, b = broken ? "A" : "";
+    A.drawImage(oldP.bg, 0, 0); put(A, oldP.Cupboard1, 4, 440, 904); put(A, oldP.Fridge, 4.4, 745, 904);
+    put(A, oldP["turkey" + b], 4, 800, 472); put(A, oldP["fish1" + b], 3, 520, 766); put(A, oldP["vase1" + b], 3.3, 1000, 636); put(A, f(oldCat.walk, 9), 8, x, 960);
+    B.drawImage(newP.bg, 0, 0); put(B, newP.Cupboard1, 4, 440, 904); put(B, newP.Fridge, 4, 745, 904);
+    put(B, newP["turkey" + b], 4, 757, 452); put(B, newP["fish1" + b], 4, 494, 696); put(B, newP["vase1" + b], 4, 970, 632); put(B, f(cats.White.walk, 9), 4, x, 960);
+    C.fillStyle = "#97bd9f"; C.fillRect(0, 0, 1400, 860);
+    coats.forEach((c, r) => ["idle", "walk", "run", "jump"].forEach((a, k) => put(C, f(cats[c][a], { idle: 7, walk: 9, run: 13, jump: 4 }[a]), 5, 70 + k * 340, 160 + r * 168)));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+start();
+</script></body></html>
