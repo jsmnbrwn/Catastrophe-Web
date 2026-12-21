@@ -41,6 +41,7 @@ async function loadMenu() {
     plain:         await img("menuPlain"),        // just paper and grass: draw this behind the panels
     howToPanel:    await img("panelHowTo"),       // 880 x 600 wooden board, draw at 260, 80
     gameOverPanel: await img("panelGameOver"),    // 800 x 480 wooden board, draw at 300, 120
+    levelDonePanel: await img("panelLevelDone"),  // the same size and place, for finishing a level (step 7)
     // signs on the post (400 x 112)
     play:   new Button(await img("btn_play"),   await img("btn_playHover"),   432, 204),
     howTo:  new Button(await img("btn_howto"),  await img("btn_howtoHover"),   60, 340),
@@ -49,6 +50,7 @@ async function loadMenu() {
     back:   new Button(await img("btn_back"),   await img("btn_backHover"),   560, 704),
     again:  new Button(await img("btn_again"),  await img("btn_againHover"),  380, 704),
     toMenu: new Button(await img("btn_menu"),   await img("btn_menuHover"),   740, 704),
+    next:   new Button(await img("btn_next"),   await img("btn_nextHover"),   380, 704),   // next level (step 7)
     // spare bowls for later (log in / sign up, like your NEA): not used yet
     login:  new Button(await img("btn_login"),  await img("btn_loginHover"), 1080,  40),
     signup: new Button(await img("btn_signup"), await img("btn_signupHover"),1080, 200),

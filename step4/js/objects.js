@@ -35,7 +35,7 @@ class Platform {
 // ---------- PROP (your objectPoints class): a thing you can smash for points ----------
 // "extends Platform" is inheritance, like class objectPoints(object): in Python.
 class Prop extends Platform {
-  constructor(image, brokenImage, x, y, scale, sound, value, type = "smash") {
+  constructor(image, brokenImage, x, y, scale, sound, value, type = "smash", weight = 1) {
     super(image, x, y, scale);   // super(...) = object.__init__(self, ...) in Python
     this.brokenImage = brokenImage;
     this.sound = sound;
@@ -45,9 +45,14 @@ class Prop extends Platform {
     this.startX = x;
     this.startY = y;   // remember where it started, so we can reset it
     this.scale = scale;
+    this.weight = weight;
     this.reset();
   }
   draw() {
+    if (this.angle !== 0 && !this.broken) {
+      drawTilted(this);
+      return;          // already drawn, so stop here
+    }
     // "a ? b : c" means "if a then b else c". Python: b if a else c
     const img = this.broken ? this.brokenImage : this.image;
     ctx.drawImage(img, this.x, this.y, this.w, this.h);
@@ -106,5 +111,45 @@ function smashProps(cat, props) {
     }
   }
   attackPressed = false;   // a click only counts once
+  return points;
+}
+
+function updateShelfProp(cat, prop, platforms) {
+  if (prop.falling) {
+    prop.velY += 0.3;            // gravity: use the same number as the cat
+    prop.y += prop.velY;
+    if (prop.y + prop.h >= PROP_FLOOR) return breakOnFloor(prop);   // hit the floor
+  }
+  else {
+    if ((keys["KeyQ"] && isPushing(cat, prop) && cat.facingLeft) || (keys["KeyE"] && isPushing(cat, prop) && !cat.facingLeft)) prop.x += (0.5 * pushSpeed(cat)) / prop.weight;   // push it, minus its weight
+    if (!isOnShelf(prop, platforms)) prop.falling = true;     // no shelf under it any more: start falling
+  }
+  return 0;                      // no points yet
+}
+
+function updateFloorProp(cat, prop) {
+  if (prop.falling) {
+    if (prop.angle > 0) prop.angle += 2;      // keep falling the way it was leaning
+    else prop.angle -= 2;
+    if (Math.abs(prop.angle) >= 90) return breakOnFloor(prop);
+  }
+  else {
+    if ((keys["KeyQ"] && isPushing(cat, prop) && cat.facingLeft) || (keys["KeyE"] && isPushing(cat, prop) && !cat.facingLeft)) {
+      prop.angle += (pushSpeed(cat) * 0.2 ) / prop.weight; 
+      if (cat.moving && fade <= 0.9) cat.x -= pushSpeed(cat);
+    }  
+    else prop.angle *= 0.95;                  // stopped pushing: it rocks back up
+    if (Math.abs(prop.angle) > TIP_ANGLE) prop.falling = true;   // leaned too far: start falling
+  }
+  return 0;
+}
+
+function pushProps(cat, props, platforms) {
+  let points = 0;
+  for (const prop of props) {
+    if (prop.broken) continue;                // skip it, like Python's continue
+    if (prop.type === "shelf") points += updateShelfProp(cat, prop, platforms);
+    else if (prop.type === "floor") points += updateFloorProp(cat, prop);
+  }
   return points;
 }

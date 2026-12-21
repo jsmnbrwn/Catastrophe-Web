@@ -12,6 +12,8 @@
 
 // ---------- things that are loaded once, in start() ----------
 let rooms;     // the four rooms (rooms.js)
+let levels;            // every level (levels.js)
+let levelIndex = 0;  
 let menu;      // the menu pictures and buttons (menu.js)
 let customize; // the customize screen pictures (customize.js)
 let catAnimations = {};   // every colour's animations, so you can swap skins straight away
@@ -43,6 +45,13 @@ function resetGame() {
   attackPressed = false;     // so the click on Play doesn't make the cat swipe
 }
 
+function startLevel(number) {
+  levelIndex = number;
+  rooms = levels[levelIndex].rooms;    // swap in this level's rooms
+  resetGame();
+  state = "playing";                       // which screen is the game on?
+}
+
 // ----------------------------------------------------------------------
 // THE SCREENS
 // Each one draws itself, then checks its buttons.
@@ -54,7 +63,7 @@ function menuScreen() {
   menu.howTo.draw();
   menu.customize.draw();
 
-  if (menu.play.wasClicked()) { resetGame(); state = "playing"; }
+  if (menu.play.wasClicked()) { startLevel(0); }
   if (menu.howTo.wasClicked()) { state = "howto"; }
   if (menu.customize.wasClicked()) { state = "customize"; }
 }
@@ -79,20 +88,17 @@ function customizeScreen() {
 }
 
 function playingScreen(now) {
-  // --- fixed timestep: run the game 144 times a second, however fast the screen is ---
   leftover += now - lastTime;
   lastTime = now;
-  if (leftover > 250) leftover = 250;     // don't try to catch up after a long pause
+  if (leftover > 250) leftover = 250; 
   while (leftover >= STEP) {
     updateGame();
     leftover -= STEP;
-  }
-
-  drawGame();
+  };
 
   // --- the timer ---
-  const timeLeft = GAME_LENGTH - Math.floor((performance.now() - gameStartTime) / 1000);
-  drawText(timeLeft, 30, 40, "white");
+  const timeLeft = levels[levelIndex].time - Math.floor((performance.now() - gameStartTime) / 1000);
+  drawGame(timeLeft)
   if (timeLeft <= 0) { endGame(); }
 }
 
@@ -104,7 +110,8 @@ function endGame() {
     bestScore = score;
     saveBestScore(bestScore);
   }
-  state = "gameover";
+  if (score >= levels[levelIndex].target) state = "leveldone";
+  else state = "gameover";
 }
 
 function gameOverScreen() {
@@ -131,6 +138,7 @@ function updateGame() {
   changeRoomAtEdges();
   landOnPlatforms(cat, rooms[roomIndex].platforms);
   score += smashProps(cat, rooms[roomIndex].props);
+  score += pushProps(cat, rooms[roomIndex].props, rooms[roomIndex].platforms);
   if (fade > 0) fade -= 0.008;
 }
 
@@ -151,13 +159,15 @@ function changeRoomAtEdges() {
   }
 }
 
-function drawGame() {
+function drawGame(timeLeft) {
   const room = rooms[roomIndex];
   ctx.drawImage(room.background, 0, 0);            // bottom layer
   for (const p of room.platforms) p.draw();
   for (const p of room.props) p.draw();
   cat.draw();
-  drawText("Score: " + score, 30, 970, "white");
+  drawText("Score: " + score + " / " + levels[levelIndex].target, 30, 970, "white");
+  drawText("Time: " + timeLeft, 70, 50, "white", "right");
+  drawText(levels[levelIndex].name, 1370, 970, "white", "right");
 
   if (fade > 0) {                                  // top layer: the black fade
     ctx.globalAlpha = fade;
@@ -194,7 +204,8 @@ function gameLoop(now) {
 // START: load everything, then start the loop
 // ----------------------------------------------------------------------
 async function start() {
-  rooms = await loadAllRooms();
+  levels = await loadLevels();
+rooms = levels[levelIndex].rooms;
   menu = await loadMenu();
   customize = await loadCustomize();
   for (const skin of skinList) catAnimations[skin] = await loadCatAnimations(skin);

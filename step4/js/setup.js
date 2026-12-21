@@ -14,7 +14,6 @@ const WIDTH = 1400;
 const HEIGHT = 1000;
 const FLOOR = 960;          // the y value of the floor (bottom of the cat's feet)
 const CAT_SCALE = 4;        // 1 art pixel = 4 screen pixels
-const GAME_LENGTH = 15;     // seconds per game
 const STEP = 1000 / 144;    // one game update = 1/144 of a second (see the fixed timestep in game.js)
 
 const skinList = ["White", "Calico", "Gray", "Tortoise", "Black"];

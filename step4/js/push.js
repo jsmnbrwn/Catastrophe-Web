@@ -10,7 +10,7 @@ const TIP_ANGLE = 20;     // push something past this many degrees and it falls 
 // Is the cat walking into this prop?
 // The prop has to be touching the cat AND in front of it, so you can't drag things behind you.
 function isPushing(cat, prop) {
-  if (!cat.moving || !overlaps(cat.hitbox(), prop)) return false;
+  if (!overlaps(cat.hitbox(), prop)) return false;
   const catMiddle = cat.x + 100;
   const propMiddle = prop.x + prop.w / 2;
   if (cat.facingLeft) return propMiddle < catMiddle;
@@ -40,9 +40,14 @@ function isOnShelf(prop, platforms) {
 function breakOnFloor(prop) {
   const scale = prop.w / prop.image.width;
   const middle = prop.x + prop.w / 2;
+  const left = prop.x;                          // remember the old edges before the width changes
+  const right = prop.x + prop.w;
   prop.w = prop.brokenImage.width * scale;      // the broken picture can be a different size
   prop.h = prop.brokenImage.height * scale;
-  prop.x = middle - prop.w / 2;
+  if (prop.angle > 0) prop.x = right;                // fell right: starts at its old right edge
+  else if (prop.angle < 0) prop.x = left - prop.w;   // fell left: ends at its old left edge
+  else prop.x = middle - prop.w / 2;                 // came off a shelf: lands straight below
+  prop.x = Math.max(0, Math.min(prop.x, 1400 - prop.w));   // keep it on the screen
   prop.y = PROP_FLOOR - prop.h;
   prop.broken = true;
   playSound(prop.sound);
