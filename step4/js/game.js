@@ -1,0 +1,170 @@
+// ======================================================================
+// game.js - the game itself: the screens and the game loop  (your main.py)
+// Loaded last, so it can use everything from the other files.
+//
+// The game is always on one of four screens, stored in "state":
+//   "menu"     -> title screen        (menuScreen)
+//   "howto"    -> how to play         (howToScreen)
+//   "playing"  -> the game            (playingScreen)
+//   "gameover" -> time's up           (gameOverScreen)
+// ======================================================================
+
+// ---------- things that are loaded once, in start() ----------
+let rooms;     // the four rooms (rooms.js)
+let menu;      // the menu pictures and buttons (menu.js)
+let colour;    // which skin you got this time
+let cat;       // the player (cat.js)
+
+// ---------- things that change while you play ----------
+let state = "menu";
+let score = 0;
+let roomIndex = 0;          // 0 kitchen, 1 lounge, 2 bedroom, 3 bathroom
+let fade = 0;               // 1 = black screen, 0 = no fade
+let gameStartTime = 0;      // when Play was clicked, for the timer
+let lastTime = 0;           // for the fixed timestep (see playingScreen)
+let leftover = 0;
+
+// Everything back to how it is at the start of a game
+function resetGame() {
+  cat.reset(600);
+  fixAllProps(rooms);
+  score = 0;
+  roomIndex = 0;
+  fade = 0;
+  gameStartTime = performance.now();
+  lastTime = performance.now();
+  leftover = 0;
+  attackPressed = false;     // so the click on Play doesn't make the cat swipe
+}
+
+// ----------------------------------------------------------------------
+// THE SCREENS
+// Each one draws itself, then checks its buttons.
+// ----------------------------------------------------------------------
+function menuScreen() {
+  ctx.drawImage(menu.background, 0, 0);
+  drawTitleCats(menu.cats, colour);
+  menu.play.draw();
+  menu.howTo.draw();
+
+  if (menu.play.wasClicked()) { resetGame(); state = "playing"; }
+  if (menu.howTo.wasClicked()) { state = "howto"; }
+}
+
+function howToScreen() {
+  ctx.drawImage(menu.plain, 0, 0);
+  ctx.drawImage(menu.howToPanel, 260, 80);
+  menu.back.draw();
+
+  if (menu.back.wasClicked()) { state = "menu"; }
+}
+
+function playingScreen(now) {
+  // --- fixed timestep: run the game 144 times a second, however fast the screen is ---
+  leftover += now - lastTime;
+  lastTime = now;
+  if (leftover > 250) leftover = 250;     // don't try to catch up after a long pause
+  while (leftover >= STEP) {
+    updateGame();
+    leftover -= STEP;
+  }
+
+  drawGame();
+
+  // --- the timer ---
+  const timeLeft = GAME_LENGTH - Math.floor((performance.now() - gameStartTime) / 1000);
+  drawText(timeLeft, 30, 40, "white");
+  if (timeLeft <= 0) { state = "gameover"; }
+}
+
+function gameOverScreen() {
+  ctx.drawImage(menu.plain, 0, 0);
+  ctx.drawImage(menu.gameOverPanel, 300, 120);
+  menu.again.draw();
+  menu.toMenu.draw();
+  drawText(score, 700, 440, "black", "center");
+
+  if (menu.again.wasClicked()) { resetGame(); state = "playing"; }
+  if (menu.toMenu.wasClicked()) { state = "menu"; }
+}
+
+// ----------------------------------------------------------------------
+// THE GAME ITSELF (used by playingScreen)
+// ----------------------------------------------------------------------
+
+// One step of the game: move, change room, land, smash, fade.
+function updateGame() {
+  if (fade <= 0.9) cat.update();          // the cat can't move until the fade is nearly gone
+  changeRoomAtEdges();
+  landOnPlatforms(cat, rooms[roomIndex].platforms);
+  score += smashProps(cat, rooms[roomIndex].props);
+  if (fade > 0) fade -= 0.008;
+}
+
+// Walk off the right edge -> next room. Off the left edge -> previous room.
+// After the bathroom it goes back round to the kitchen, and the other way too.
+function changeRoomAtEdges() {
+  if (cat.x > 1280) {
+    roomIndex++;
+    if (roomIndex >= rooms.length) roomIndex = 0;
+    cat.x = -60;
+    fade = 1;
+  }
+  else if (cat.x < -80) {
+    roomIndex--;
+    if (roomIndex < 0) roomIndex = rooms.length - 1;
+    cat.x = 1260;
+    fade = 1;
+  }
+}
+
+function drawGame() {
+  const room = rooms[roomIndex];
+  ctx.drawImage(room.background, 0, 0);            // bottom layer
+  for (const p of room.platforms) p.draw();
+  for (const p of room.props) p.draw();
+  cat.draw();
+  drawText("Score: " + score, 30, 970, "white");
+
+  if (fade > 0) {                                  // top layer: the black fade
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// Writes text. align is "left" unless you say "center".
+function drawText(text, x, y, colour, align = "left") {
+  ctx.fillStyle = colour;
+  ctx.font = "50px Arial";
+  ctx.textAlign = align;
+  ctx.fillText(text, x, y);
+  ctx.textAlign = "left";
+}
+
+// ----------------------------------------------------------------------
+// THE GAME LOOP  (your "while run:" loop)
+// ----------------------------------------------------------------------
+function gameLoop(now) {
+  if (state === "menu") menuScreen();
+  else if (state === "howto") howToScreen();
+  else if (state === "playing") playingScreen(now);
+  else if (state === "gameover") gameOverScreen();
+
+  endMouseFrame();                    // a click only counts for one frame
+  requestAnimationFrame(gameLoop);    // "run me again next frame"
+}
+
+// ----------------------------------------------------------------------
+// START: load everything, then start the loop
+// ----------------------------------------------------------------------
+async function start() {
+  rooms = await loadAllRooms();
+  menu = await loadMenu();
+  colour = skinList[Math.floor(Math.random() * skinList.length)];   // a random skin
+  cat = new Cat(600, await loadCatAnimations(colour));              // Python: cat = catChar(600, ...)
+  requestAnimationFrame(gameLoop);                                  // the first frame
+}
+
+start();

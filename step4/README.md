@@ -1,24 +1,24 @@
-# CATastrophe web - Step 3
+# CATastrophe (web version)
 
-Goal: jump on the furniture, smash things and score points.
+Smash as much as you can before time runs out!
 
-`game.js` is your own code from Step 2. `room.js` is new, and it isn't
-connected to your game yet. Connecting it is your job.
-
-## What to do
-
-1. Open this folder in VS Code and read `room.js` from top to bottom.
-2. Follow WIRE-IN steps 0 to 5 at the bottom of `room.js`. The changes go in `game.js`.
-   Do one at a time: save (Ctrl+S), then press F5 in the browser to check it still works.
-3. Do TRY THIS A to C.
-
-The cat looks far too big until you've done step 0. That's expected.
+Open `index.html` in Chrome to play. After changing the code, save, then press Ctrl+Shift+R in the browser.
+If something goes wrong, press F12 and click **Console** to see the error.
 
 ## Controls
 
 - **A** and **D**: walk
 - **Left Shift**: sprint
 - **Space**: jump
-- **Mouse click**: smash (after WIRE-IN step 4)
+- **S**: drop down through a shelf
+- **Mouse click**: swipe and smash
 
-If something goes wrong, press F12 and click **Console** to see the error.
+## Where things are
+
+- `js/`: the code. See `TIDY-NOTES.md` for which file does what.
+- `images/`: room backgrounds and the menu pictures
+- `Props/`: furniture and things to smash
+- `sprites/`: the cat animations, one folder per colour
+- `music/`: sound effects
+- `old-code/`: the code from before the tidy-up, for comparing
+- `notes/`: earlier how-to notes
