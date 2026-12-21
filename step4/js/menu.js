@@ -36,13 +36,15 @@ class Button {
 async function loadMenu() {
   const img = (name) => loadImage("images/menu/" + name + ".png");
   return {
-    background:    await img("menuBackground"),   // title screen: signpost, logo, cushion
+    background:    await img("menuBackground"),   // title screen: signpost, logo, cat bed
+    bedFront:      await img("bedFront"),         // the front edge of the cat bed, drawn over the cat's paws
     plain:         await img("menuPlain"),        // just paper and grass: draw this behind the panels
     howToPanel:    await img("panelHowTo"),       // 880 x 600 wooden board, draw at 260, 80
     gameOverPanel: await img("panelGameOver"),    // 800 x 480 wooden board, draw at 300, 120
     // signs on the post (400 x 112)
-    play:   new Button(await img("btn_play"),   await img("btn_playHover"),   432, 184),
-    howTo:  new Button(await img("btn_howto"),  await img("btn_howtoHover"),   60, 320),
+    play:   new Button(await img("btn_play"),   await img("btn_playHover"),   432, 204),
+    howTo:  new Button(await img("btn_howto"),  await img("btn_howtoHover"),   60, 340),
+    customize: new Button(await img("btn_customize"), await img("btn_customizeHover"), 432, 476),
     // food bowls sitting on the grass (280 x 160)
     back:   new Button(await img("btn_back"),   await img("btn_backHover"),   560, 704),
     again:  new Button(await img("btn_again"),  await img("btn_againHover"),  380, 704),
@@ -71,7 +73,7 @@ async function loadTitleCats() {
   return { frames, walkers };
 }
 
-// Draws the player's cat big on the cushion, and the little cats walking along the grass.
+// Draws the player's cat big in the cat bed, and the little cats walking along the grass.
 // Movement uses the clock (performance.now), so it runs at the same speed on any screen.
 // Only call this on the title screen.
 function drawTitleCats(titleCats, colour) {
@@ -80,6 +82,7 @@ function drawTitleCats(titleCats, colour) {
   // the big cat, in the player's colour (7 times bigger than the art: 350 x 210)
   const idle = titleCats.frames[colour].idle;
   ctx.drawImage(idle[Math.floor(t * 7) % idle.length], 880, 294, 350, 210);
+  ctx.drawImage(menu.bedFront, 840, 396);                   // the front of the bed goes over its paws
 
   // the little cats, wrapping round when they go off the edge
   for (const w of titleCats.walkers) {

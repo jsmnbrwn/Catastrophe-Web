@@ -2,9 +2,10 @@
 // game.js - the game itself: the screens and the game loop  (your main.py)
 // Loaded last, so it can use everything from the other files.
 //
-// The game is always on one of four screens, stored in "state":
+// The game is always on one of five screens, stored in "state":
 //   "menu"     -> title screen        (menuScreen)
 //   "howto"    -> how to play         (howToScreen)
+//   "customize"-> choose your cat     (customizeScreen)
 //   "playing"  -> the game            (playingScreen)
 //   "gameover" -> time's up           (gameOverScreen)
 // ======================================================================
@@ -12,7 +13,9 @@
 // ---------- things that are loaded once, in start() ----------
 let rooms;     // the four rooms (rooms.js)
 let menu;      // the menu pictures and buttons (menu.js)
-let colour;    // which skin you got this time
+let customize; // the customize screen pictures (customize.js)
+let catAnimations = {};   // every colour's animations, so you can swap skins straight away
+let colour;    // which skin you're using
 let cat;       // the player (cat.js)
 
 // ---------- things that change while you play ----------
@@ -23,6 +26,9 @@ let fade = 0;               // 1 = black screen, 0 = no fade
 let gameStartTime = 0;      // when Play was clicked, for the timer
 let lastTime = 0;           // for the fixed timestep (see playingScreen)
 let leftover = 0;
+let bestScore = loadBestScore();   // saved in the browser (see customize.js)
+let newBest = false;               // did the last game beat it?
+let newSkin = false;               // did the last game unlock a skin?
 
 // Everything back to how it is at the start of a game
 function resetGame() {
@@ -46,9 +52,11 @@ function menuScreen() {
   drawTitleCats(menu.cats, colour);
   menu.play.draw();
   menu.howTo.draw();
+  menu.customize.draw();
 
   if (menu.play.wasClicked()) { resetGame(); state = "playing"; }
   if (menu.howTo.wasClicked()) { state = "howto"; }
+  if (menu.customize.wasClicked()) { state = "customize"; }
 }
 
 function howToScreen() {
@@ -56,7 +64,18 @@ function howToScreen() {
   ctx.drawImage(menu.howToPanel, 260, 80);
   menu.back.draw();
 
-  if (menu.back.wasClicked()) { state = "menu"; }
+  if (menu.back.wasClicked() || keys["Escape"]) { state = "menu"; }
+}
+
+function customizeScreen() {
+  const picked = drawCustomize(customize, menu.cats.frames, bestScore, colour);
+  if (picked) {
+    colour = picked;
+    cat.animations = catAnimations[colour];   // the cat in the game changes too
+    saveChosenSkin(colour);
+  }
+
+  if (customize.back.wasClicked() || keys["Escape"]) { state = "menu"; }
 }
 
 function playingScreen(now) {
@@ -74,7 +93,18 @@ function playingScreen(now) {
   // --- the timer ---
   const timeLeft = GAME_LENGTH - Math.floor((performance.now() - gameStartTime) / 1000);
   drawText(timeLeft, 30, 40, "white");
-  if (timeLeft <= 0) { state = "gameover"; }
+  if (timeLeft <= 0) { endGame(); }
+}
+
+// Time's up: check for a new best score, then go to the game over screen.
+function endGame() {
+  newBest = score > bestScore;
+  newSkin = countUnlocked(score) > countUnlocked(bestScore);
+  if (newBest) {
+    bestScore = score;
+    saveBestScore(bestScore);
+  }
+  state = "gameover";
 }
 
 function gameOverScreen() {
@@ -83,6 +113,9 @@ function gameOverScreen() {
   menu.again.draw();
   menu.toMenu.draw();
   drawText(score, 700, 440, "black", "center");
+  if (newSkin) drawText("New best! You unlocked a new cat!", 700, 520, "#e8707a", "center", 30);
+  else if (newBest) drawText("New best!", 700, 520, "#e8707a", "center", 30);
+  else drawText("Best: " + bestScore, 700, 520, "#6e4a64", "center", 30);
 
   if (menu.again.wasClicked()) { resetGame(); state = "playing"; }
   if (menu.toMenu.wasClicked()) { state = "menu"; }
@@ -134,10 +167,10 @@ function drawGame() {
   }
 }
 
-// Writes text. align is "left" unless you say "center".
-function drawText(text, x, y, colour, align = "left") {
+// Writes text. align is "left" unless you say "center". size is 50 unless you give one.
+function drawText(text, x, y, colour, align = "left", size = 50) {
   ctx.fillStyle = colour;
-  ctx.font = "50px Arial";
+  ctx.font = size + "px Arial";
   ctx.textAlign = align;
   ctx.fillText(text, x, y);
   ctx.textAlign = "left";
@@ -149,6 +182,7 @@ function drawText(text, x, y, colour, align = "left") {
 function gameLoop(now) {
   if (state === "menu") menuScreen();
   else if (state === "howto") howToScreen();
+  else if (state === "customize") customizeScreen();
   else if (state === "playing") playingScreen(now);
   else if (state === "gameover") gameOverScreen();
 
@@ -162,8 +196,14 @@ function gameLoop(now) {
 async function start() {
   rooms = await loadAllRooms();
   menu = await loadMenu();
-  colour = skinList[Math.floor(Math.random() * skinList.length)];   // a random skin
-  cat = new Cat(600, await loadCatAnimations(colour));              // Python: cat = catChar(600, ...)
+  customize = await loadCustomize();
+  for (const skin of skinList) catAnimations[skin] = await loadCatAnimations(skin);
+
+  colour = loadChosenSkin();                                          // the skin you picked last time
+  if (colour === null) {
+    colour = skinList[Math.floor(Math.random() * skinList.length)];   // never picked one: a random skin
+  }
+  cat = new Cat(600, catAnimations[colour]);                          // Python: cat = catChar(600, ...)
   requestAnimationFrame(gameLoop);                                  // the first frame
 }
 

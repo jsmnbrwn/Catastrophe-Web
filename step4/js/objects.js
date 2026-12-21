@@ -35,18 +35,33 @@ class Platform {
 // ---------- PROP (your objectPoints class): a thing you can smash for points ----------
 // "extends Platform" is inheritance, like class objectPoints(object): in Python.
 class Prop extends Platform {
-  constructor(image, brokenImage, x, y, scale, sound, value) {
+  constructor(image, brokenImage, x, y, scale, sound, value, type = "smash") {
     super(image, x, y, scale);   // super(...) = object.__init__(self, ...) in Python
     this.brokenImage = brokenImage;
     this.sound = sound;
     this.value = value;
+    this.type = type;
     this.broken = false;
+    this.startX = x;
+    this.startY = y;   // remember where it started, so we can reset it
+    this.scale = scale;
+    this.reset();
   }
   draw() {
     // "a ? b : c" means "if a then b else c". Python: b if a else c
     const img = this.broken ? this.brokenImage : this.image;
     ctx.drawImage(img, this.x, this.y, this.w, this.h);
   }
+  reset() {
+    this.x = this.startX;
+    this.y = this.startY;
+    this.w = this.image.width * this.scale;
+    this.h = this.image.height * this.scale;
+    this.broken = false;
+    this.falling = false;   // has it started to fall?
+    this.velY = 0;          // falling speed, like the cat's
+    this.angle = 0;         // how far it's leaning, in degrees
+}
 }
 
 // Do two boxes overlap? Same as pygame's rect.colliderect(...)
@@ -83,7 +98,7 @@ function smashProps(cat, props) {
   if (attackPressed) {
     const box = cat.hitbox();
     for (const prop of props) {
-      if (!prop.broken && overlaps(box, prop)) {
+      if (!prop.broken && overlaps(box, prop)  && prop.type === "smash") {
         prop.broken = true;
         playSound(prop.sound);
         points += prop.value;
