@@ -25,6 +25,10 @@ class Button {
 // Menu images are pre-scaled, so they're drawn at their natural size.
 async function loadMenu() {
   const img = (name) => loadImage("images/menu/" + name + ".png");
+  const levelPics = loadLevelPictures(8);
+  const titleCats = loadTitleCats();
+  // Start every download at once; the awaits below then just collect them
+  ["menuBackground", "bedFront", "menuPlain", "panelHowTo", "panelGameOver", "panelLevelDone", "btn_play", "btn_playHover", "btn_howto", "btn_howtoHover", "btn_customize", "btn_customizeHover", "btn_back", "btn_backHover", "btn_again", "btn_againHover", "btn_menu", "btn_menuHover", "btn_next", "btn_nextHover", "btn_login", "btn_loginHover", "btn_signup", "btn_signupHover", "panelLevels", "btn_levelLocked"].forEach(img);
   return {
     background:    await img("menuBackground"),
     bedFront:      await img("bedFront"),         // drawn over the title cat's paws
@@ -47,8 +51,8 @@ async function loadMenu() {
     // Level select
     levelsTitle: await img("panelLevels"),
     levelLocked: await img("btn_levelLocked"),
-    levelPics:   await loadLevelPictures(8),
-    cats: await loadTitleCats(),
+    levelPics:   await levelPics,
+    cats: await titleCats,
   };
 }
 
@@ -56,16 +60,19 @@ async function loadMenu() {
 async function loadLevelPictures(howMany) {
   const list = [];
   for (let n = 1; n <= howMany; n++) {
-    list.push({ image: await loadImage("images/menu/btn_level" + n + ".png"),
-                hover: await loadImage("images/menu/btn_level" + n + "Hover.png") });
+    list.push(Promise.all([
+      loadImage("images/menu/btn_level" + n + ".png"),
+      loadImage("images/menu/btn_level" + n + "Hover.png"),
+    ]).then(([image, hover]) => ({ image, hover })));
   }
-  return list;
+  return Promise.all(list);
 }
 
 async function loadTitleCats() {
   const frames = {};
   for (const c of skinList) {
-    frames[c] = { idle: await loadFrames(c, "idle", 20), walk: await loadFrames(c, "walk", 6), run: await loadFrames(c, "run", 6) };
+    const [idle, walk, run] = await Promise.all([loadFrames(c, "idle", 20), loadFrames(c, "walk", 6), loadFrames(c, "run", 6)]);
+    frames[c] = { idle, walk, run };
   }
   const pick = () => skinList[Math.floor(Math.random() * skinList.length)];
   // Small cats crossing the grass. speed is in px/s, dir 1 = right, -1 = left

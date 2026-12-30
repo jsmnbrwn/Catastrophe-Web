@@ -12,20 +12,38 @@ const STEP = 1000 / 144;    // fixed physics timestep in ms
 
 const skinList = ["White", "Calico", "Gray", "Tortoise", "Black", "Tabby"];
 
+// Each image is downloaded once, even if it's requested again.
+const imageCache = {};
+const loading = { done: 0, total: 0 };
+
 function loadImage(path) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not load " + path));
-    img.src = path;
-  });
+  if (!imageCache[path]) {
+    loading.total++;
+    imageCache[path] = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => { loading.done++; resolve(img); };
+      img.onerror = () => reject(new Error("Could not load " + path));
+      img.src = path;
+    });
+  }
+  return imageCache[path];
 }
 
 // loadFrames("White", "walk", 6) loads sprites/White/walk 1.png ... walk 6.png
-async function loadFrames(folder, name, count) {
-  const frames = [];
+function loadFrames(folder, name, count) {
+  const paths = [];
   for (let i = 1; i <= count; i++) {
-    frames.push(await loadImage("sprites/" + folder + "/" + name + " " + i + ".png"));
+    paths.push("sprites/" + folder + "/" + name + " " + i + ".png");
   }
-  return frames;
+  return Promise.all(paths.map(loadImage));
+}
+
+function drawLoadingScreen() {
+  ctx.fillStyle = "#222";
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillStyle = "white";
+  ctx.font = "50px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("Loading... " + loading.done + " / " + loading.total, WIDTH / 2, HEIGHT / 2);
+  ctx.textAlign = "left";
 }

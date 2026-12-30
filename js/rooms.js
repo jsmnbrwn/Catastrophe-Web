@@ -5,6 +5,7 @@
 const prop = (name) => loadImage("props/" + name + ".png");
 
 async function loadKitchen() {
+  ["platformI", "Fridge", "Cupboard1", "diningTable", "Stove", "WallShelfLong", "cake", "cakeB", "trashcan1", "trashcan1A", "Plant2", "Plant2A", "painting5", "painting5A", "coffeeMachine", "coffeeMachineA"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     new Platform(await prop("platformI"),      128,  624, 4),   // left windowsill
@@ -28,6 +29,7 @@ async function loadKitchen() {
 }
 
 async function loadLounge() {
+  ["platformI", "CoatRack", "CatTreePink", "TV1", "TV1A", "vacuum", "vacuumA", "piggybank", "piggybankA", "dartboard", "dartboardB"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     new Platform(await prop("platformI"),       24,  768, 5.71),   // top of the TVStand in the background art
@@ -47,6 +49,7 @@ async function loadLounge() {
 }
 
 async function loadBedroom() {
+  ["TallBookcaseDark", "DresserDark", "Bed", "BeanBag", "platformI", "mountedFish", "mountedFishA", "fishBowl", "fishBowlA", "Plant1", "Plant1A", "mug", "mugA", "poster", "posterA"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     ...await furniture("TallBookcaseDark",   14,  478, 4),
@@ -68,6 +71,7 @@ async function loadBedroom() {
 }
 
 async function loadBathroom() {
+  ["platformI", "Sink", "WallShelfLongWhite", "WashingMachine", "box", "boxB", "Toilet", "ToiletA", "Plant4", "Plant4A", "clothhang", "clothhangA", "vase1", "vase1A", "mirror", "mirrorA"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     new Platform(await prop("platformI"),      941,  772, 6.29),   // top of the Bathtub in the background art
@@ -90,12 +94,13 @@ async function loadBathroom() {
 
 // ---------- Level 1: the house ----------
 async function loadHouseRooms() {
-  return [await loadKitchen(), await loadLounge(), await loadBedroom(), await loadBathroom()];
+  return Promise.all([loadKitchen(), loadLounge(), loadBedroom(), loadBathroom()]);
 }
 
 // ---------- Level 2: the garden ----------
 
 async function loadGarden() {
+  ["Barrel", "SunLoungerRed", "SunLoungerBlue", "flamingo", "flamingoA", "gnome", "gnomeA", "easel", "easelB", "birdhouse", "birdhouseB"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     ...await furniture("Barrel",        1194,  729, 4),
@@ -113,6 +118,7 @@ async function loadGarden() {
 }
 
 async function loadPlayArea() {
+  ["Bench", "SwingSet", "platformI", "sunflower", "sunflowerA", "gardenGnome2", "gardenGnome2B", "sandcastle", "sandcastleB", "birdFeeder", "birdFeederB"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     ...await furniture("Bench",          904,  722, 4),
@@ -130,6 +136,7 @@ async function loadPlayArea() {
 }
 
 async function loadBBQGarden() {
+  ["Wheelbarrow", "TreeStump", "bbq", "bbqA", "picnicBasket", "picnicBasketB", "hoseReel", "hoseReelA", "windChime", "windChimeA", "beehive", "beehiveB"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     ...await furniture("Wheelbarrow",     36,  743, 4),
@@ -147,6 +154,7 @@ async function loadBBQGarden() {
 }
 
 async function loadGreenhouse() {
+  ["PlanterBox", "seedPackets", "seedPacketsB", "birdBath", "birdBathA", "bicycle", "bicycleA"].forEach(prop);   // start all downloads at once
   //            image                       x     y   scale
   const platforms = [
     ...await furniture("PlanterBox",     519,  684, 6.15),
@@ -161,7 +169,7 @@ async function loadGreenhouse() {
 }
 
 async function loadGardenRooms() {
-  return [await loadGarden(), await loadPlayArea(), await loadBBQGarden(), await loadGreenhouse()];
+  return Promise.all([loadGarden(), loadPlayArea(), loadBBQGarden(), loadGreenhouse()]);
 }
 
 // Restores every prop for a new game.

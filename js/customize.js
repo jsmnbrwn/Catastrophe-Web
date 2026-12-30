@@ -50,6 +50,8 @@ const FRAME_H = 224;
 
 async function loadCustomize() {
   const img = (name) => loadImage("images/menu/" + name + ".png");
+  // Start every download at once; the awaits below then just collect them
+  ["customizeBackground", "frame", "frameHover", "frameSelected", "frameComingSoon", "lock", "btn_back", "btn_backHover"].forEach(img);
   return {
     background:    await img("customizeBackground"),
     frame:         await img("frame"),

@@ -4,10 +4,8 @@ const HUMAN_SCALE = 5;
 const HUMAN_SPEED = 2;      // slower than the cat (3 walking, 4.8 sprinting)
 
 async function loadHumanAnimations() {
-  return {
-    walk: await loadFrames("Human", "walk", 6),
-    grab: await loadFrames("Human", "grab", 2),
-  };
+  const [walk, grab] = await Promise.all([loadFrames("Human", "walk", 6), loadFrames("Human", "grab", 2)]);
+  return { walk, grab };
 }
 
 class Human {

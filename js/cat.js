@@ -1,12 +1,13 @@
 // The player's cat: movement, stamina, animation and drawing.
 
 async function loadCatAnimations(colour) {
-  return {
-    idle: await loadFrames(colour, "idle", 20),
-    walk: await loadFrames(colour, "walk", 6),
-    run:  await loadFrames(colour, "run", 6),
-    jump: await loadFrames(colour, "jump", 3),
-  };
+  const [idle, walk, run, jump] = await Promise.all([
+    loadFrames(colour, "idle", 20),
+    loadFrames(colour, "walk", 6),
+    loadFrames(colour, "run", 6),
+    loadFrames(colour, "jump", 3),
+  ]);
+  return { idle, walk, run, jump };
 }
 
 class Cat {
