@@ -121,7 +121,7 @@ function updateShelfProp(cat, prop, platforms) {
     if (prop.y + prop.h >= PROP_FLOOR) return breakOnFloor(prop);   // hit the floor
   }
   else {
-    if ((keys["KeyQ"] && isPushing(cat, prop) && cat.facingLeft) || (keys["KeyE"] && isPushing(cat, prop) && !cat.facingLeft)) prop.x += (0.5 * pushSpeed(cat)) / prop.weight;   // push it, minus its weight
+    if (cat.stamina > 0 && ((keys["KeyQ"] && isPushing(cat, prop) && cat.facingLeft) || (keys["KeyE"] && isPushing(cat, prop) && !cat.facingLeft))) { prop.x += (0.5 * pushSpeed(cat)) / prop.weight; cat.stamina -= 0.15; }  // push it, minus its weight
     if (!isOnShelf(prop, platforms)) prop.falling = true;     // no shelf under it any more: start falling
   }
   return 0;                      // no points yet
@@ -134,9 +134,10 @@ function updateFloorProp(cat, prop) {
     if (Math.abs(prop.angle) >= 90) return breakOnFloor(prop);
   }
   else {
-    if ((keys["KeyQ"] && isPushing(cat, prop) && cat.facingLeft) || (keys["KeyE"] && isPushing(cat, prop) && !cat.facingLeft)) {
+    if (cat.stamina > 0 && ((keys["KeyQ"] && isPushing(cat, prop) && cat.facingLeft) || (keys["KeyE"] && isPushing(cat, prop) && !cat.facingLeft))) {
       prop.angle += (pushSpeed(cat) * 0.2 ) / prop.weight; 
       if (cat.moving && fade <= 0.9) cat.x -= pushSpeed(cat);
+      cat.stamina -= 0.15;
     }  
     else prop.angle *= 0.95;                  // stopped pushing: it rocks back up
     if (Math.abs(prop.angle) > TIP_ANGLE) prop.falling = true;   // leaned too far: start falling

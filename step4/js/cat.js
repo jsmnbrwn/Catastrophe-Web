@@ -29,12 +29,19 @@ class Cat {
     this.moving = false;
     this.sprinting = false;
     this.frame = 0;             // your self.current_sprite
+    this.stamina = 100;
+    this.sleepy = false;
   }
 
   // update() = your movement() + ability(): work out where the cat goes this step
   update() {
+
+    if (this.stamina > 20) {
+      this.sleepy = false;
+    }
+
     // --- left / right ---
-    if (keys["ShiftLeft"] && this.moving) { this.sprinting = true; }
+    if (keys["ShiftLeft"] && this.moving && this.stamina > 0 && !this.sleepy) { this.sprinting = true; }
     else { this.sprinting = false; }
     const runScale = this.sprinting ? 1.6 : 1;
 
@@ -47,8 +54,9 @@ class Cat {
 
     // --- jumping ---
     // Give the cat an upward speed once, and let gravity pull it back down.
-    if (keys["Space"] && this.onGround) {
+    if (keys["Space"] && this.onGround && this.stamina > 15 && !this.sleepy) {
       this.velY = -15;           // negative = up, because y gets bigger going DOWN the screen
+      this.stamina -= 10;
       this.onGround = false;
     }
     this.velY += 0.3;            // gravity: every step, fall a bit faster
@@ -61,7 +69,14 @@ class Cat {
       this.onGround = true;
     }
 
+    if ( this.sprinting) {
+      this.stamina -= 0.1;
+      if (this.stamina < 0) { this.stamina = 0; this.sleepy = true; }
+    } else if (this.onGround && !keys["KeyQ"] && !keys["KeyE"]) {
+      this.stamina += 0.2;
+      if (this.stamina > 100) { this.stamina = 100; }
     // --- animation speed ---
+    }
     this.frame += this.sprinting ? 0.10 : 0.05;
   }
 

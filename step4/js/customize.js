@@ -4,7 +4,7 @@
 
 // The best score you need to unlock each skin, in the same order as skinList.
 // The same numbers as scoreList in your NEA. Change them to make skins easier or harder to get.
-const UNLOCK_SCORES = [0, 300, 700, 1000, 1300];
+const UNLOCK_SCORES = [0, 300, 700, 1000, 1300, 1600];
 
 // ---------- saving (localStorage) ----------
 // Your NEA saved the high score and skin in an SQL database.
@@ -25,6 +25,13 @@ function loadChosenSkin() {
 }
 function saveChosenSkin(skin) {
   localStorage.setItem("skin", skin);
+}
+
+function loadUnlocked() {
+  return Number(localStorage.getItem("unlocked")) || 1;     // nothing saved yet -> only level 1
+}
+function saveUnlocked(howMany) {
+  localStorage.setItem("unlocked", howMany);
 }
 
 function isUnlocked(skinNumber, best) {

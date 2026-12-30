@@ -13,10 +13,10 @@ ctx.imageSmoothingEnabled = false;   // keep the pixel art sharp
 const WIDTH = 1400;
 const HEIGHT = 1000;
 const FLOOR = 960;          // the y value of the floor (bottom of the cat's feet)
-const CAT_SCALE = 4;        // 1 art pixel = 4 screen pixels
+const CAT_SCALE = 3.5;        // 1 art pixel = 4 screen pixels
 const STEP = 1000 / 144;    // one game update = 1/144 of a second (see the fixed timestep in game.js)
 
-const skinList = ["White", "Calico", "Gray", "Tortoise", "Black"];
+const skinList = ["White", "Calico", "Gray", "Tortoise", "Black", "Tabby"];
 
 // ---------- loading pictures ----------
 // Pygame: pygame.image.load("...") gives you the picture straight away.

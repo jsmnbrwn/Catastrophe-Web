@@ -51,12 +51,29 @@ async function loadMenu() {
     again:  new Button(await img("btn_again"),  await img("btn_againHover"),  380, 704),
     toMenu: new Button(await img("btn_menu"),   await img("btn_menuHover"),   740, 704),
     next:   new Button(await img("btn_next"),   await img("btn_nextHover"),   380, 704),   // next level (step 7)
-    // spare bowls for later (log in / sign up, like your NEA): not used yet
-    login:  new Button(await img("btn_login"),  await img("btn_loginHover"), 1080,  40),
-    signup: new Button(await img("btn_signup"), await img("btn_signupHover"),1080, 200),
+    // log in / sign up bowls in the top corners, like your NEA. Smaller than the others (240 x 136).
+    // No accounts yet, so clicking one shows "Coming soon!" (step 9).
+    login:  new Button(await img("btn_login"),  await img("btn_loginHover"),    60,  24),
+    signup: new Button(await img("btn_signup"), await img("btn_signupHover"), 1100,  24),
+    // the level select screen (step 8)
+    levelsTitle: await img("panelLevels"),        // "Choose a level" board, 800 x 160: draw it at 300, 40
+    levelLocked: await img("btn_levelLocked"),    // grey LOCKED bowl, 280 x 160, same size as the level bowls
+    levelPics:   await loadLevelPictures(8),      // the LEVEL 1 ... LEVEL 8 bowls (see below)
     // the cats for the title screen (see drawTitleCats below)
     cats: await loadTitleCats(),
   };
+}
+
+// ---------- the level bowls (step 8) ----------
+// Gives a list like [ {image, hover}, {image, hover}, ... ]. Number 0 is LEVEL 1, number 1 is LEVEL 2, and so on.
+// You turn these into Buttons yourself in step 8, because that's where you decide where each one goes.
+async function loadLevelPictures(howMany) {
+  const list = [];
+  for (let n = 1; n <= howMany; n++) {
+    list.push({ image: await loadImage("images/menu/btn_level" + n + ".png"),
+                hover: await loadImage("images/menu/btn_level" + n + "Hover.png") });
+  }
+  return list;
 }
 
 // ---------- the cats on the title screen (like currentAvatarDisplay and menuCat1-4 in your main.py) ----------

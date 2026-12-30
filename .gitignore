@@ -1,0 +1,8 @@
+# Things that stay on this computer and don't go on GitHub (or the website)
+art-samples/
+my-art/
+screenshots/
+*.mdp
+Thumbs.db
+desktop.ini
+.DS_Store
