@@ -280,7 +280,8 @@ async function start() {
     levelButtons.push(new Button(pic.image, pic.hover, x, y));
   }
 
-  cat = new Cat(600, catAnimations[0]);
+
+  cat = new Cat(600, catAnimations["White"]);
 
   requestAnimationFrame(gameLoop);
 }
