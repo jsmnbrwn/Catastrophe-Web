@@ -257,18 +257,16 @@ function gameLoop(now) {
 }
 
 async function start() {
-  const loadingTimer = setInterval(drawLoadingScreen, 100);
   online.connect();     // runs in the background, so the game doesn't wait for the network
 
-  // Everything downloads at the same time
-  const skinsLoading = Promise.all(skinList.map(loadCatAnimations));
-  [levels, menu, customize, human] = await Promise.all([
+  // Everything downloads at the same time, behind the loading screen
+  let skins;
+  [levels, menu, customize, human, skins] = await showLoadingScreen(Promise.all([
     loadLevels(), loadMenu(), loadCustomize(),
     loadHumanAnimations().then((animations) => new Human(animations)),
-  ]);
-  const skins = await skinsLoading;
+    Promise.all(skinList.map(loadCatAnimations)),
+  ]));
   skinList.forEach((skin, i) => { catAnimations[skin] = skins[i]; });
-  clearInterval(loadingTimer);
 
   rooms = levels[levelIndex].rooms;
 
@@ -280,8 +278,8 @@ async function start() {
     levelButtons.push(new Button(pic.image, pic.hover, x, y));
   }
 
-
-  cat = new Cat(600, catAnimations["White"]);
+  colour = loadChosenSkin() || "White";     // new players start as the white cat
+  cat = new Cat(600, catAnimations[colour]);
 
   requestAnimationFrame(gameLoop);
 }

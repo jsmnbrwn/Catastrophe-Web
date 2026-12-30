@@ -37,13 +37,3 @@ function loadFrames(folder, name, count) {
   }
   return Promise.all(paths.map(loadImage));
 }
-
-function drawLoadingScreen() {
-  ctx.fillStyle = "#222";
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = "white";
-  ctx.font = "50px Arial";
-  ctx.textAlign = "center";
-  ctx.fillText("Loading... " + loading.done + " / " + loading.total, WIDTH / 2, HEIGHT / 2);
-  ctx.textAlign = "left";
-}
