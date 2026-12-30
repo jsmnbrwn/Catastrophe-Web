@@ -1,30 +1,28 @@
-// ======================================================================
-// online.js - accounts and the leaderboard, using Supabase (Step 11)
-// The fiddly server parts are done for you here. Every function gives back
-// { ok: true/false, message: "...", ... } so your screens can show what happened.
-//
-// Like your NEA's database code, but the database is on the internet instead of
-// on your computer, so every call has to wait for an answer: that's what "await" is for.
-// ======================================================================
+// Accounts and the leaderboard, backed by Supabase (see supabase/setup.sql).
+// Every function resolves to { ok, message, ... } so screens can show the result.
 
 const SUPABASE_URL = "https://zmdoglctykzkjmmcfgyu.supabase.co";
-const SUPABASE_KEY = "sb_publishable_g49JLi7u80MditO8rFJdbQ_Go8uNiws";   // the publishable key: fine to be public
+const SUPABASE_KEY = "sb_publishable_g49JLi7u80MditO8rFJdbQ_Go8uNiws";   // publishable key, safe to expose
 
-// Usernames are turned into a pretend email, because Supabase logs in with an email.
-// No emails are ever sent (see online/HOW-TO-SETUP.md).
+// Supabase Auth needs an email, so usernames map to a placeholder address.
+// Email confirmation is turned off, so nothing is ever sent to it.
 const EMAIL_END = "@players.catastrophe.game";
 
 const online = {
-  db: null,             // the connection to Supabase
-  profile: null,        // you, when logged in: { id, username, best_score, skin, unlocked }
+  db: null,
+  profile: null,        // { id, username, best_score, skin, unlocked } when logged in
 
-  // Call once in start(). Also logs you back in if you were logged in last time.
+  // Restores the previous session if there is one.
   async connect() {
-    if (!window.supabase) return { ok: false, message: "Not set up yet" };
-    this.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const { data } = await this.db.auth.getSession();
-    if (data.session) await this.loadProfile(data.session.user.id);
-    return { ok: true, message: "Connected" };
+    if (!window.supabase) return { ok: false, message: "Offline" };
+    try {
+      this.db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { data } = await this.db.auth.getSession();
+      if (data.session) await this.loadProfile(data.session.user.id);
+      return { ok: true, message: "Connected" };
+    } catch (error) {
+      return { ok: false, message: niceError(error) };
+    }
   },
 
   isLoggedIn() {
@@ -49,7 +47,7 @@ const online = {
       options: { data: { username: username } },
     });
     if (error) return { ok: false, message: niceError(error) };
-    if (!data.session) return { ok: false, message: "Turn off 'Confirm email' in Supabase (see HOW-TO-SETUP)" };
+    if (!data.session) return { ok: false, message: "Email confirmation must be turned off in Supabase" };
     await this.loadProfile(data.user.id);
     return { ok: true, message: "Welcome, " + username + "!" };
   },
@@ -76,7 +74,7 @@ const online = {
     this.profile = error ? null : data;
   },
 
-  // Saves a new best score, but only if it's higher than the one already saved
+  // Only saves if higher than the stored best
   async saveBestScore(score) {
     if (!this.isLoggedIn() || score <= this.profile.best_score) return { ok: false, message: "Not saved" };
     return this.update({ best_score: score });
@@ -95,11 +93,11 @@ const online = {
   async update(changes) {
     const { error } = await this.db.from("profiles").update(changes).eq("id", this.profile.id);
     if (error) return { ok: false, message: niceError(error) };
-    Object.assign(this.profile, changes);       // keep our copy the same as the database
+    Object.assign(this.profile, changes);
     return { ok: true, message: "Saved" };
   },
 
-  // The top players: a list like [ { username: "jas", best_score: 1500 }, ... ]
+  // rows: [{ username, best_score }, ...] highest first
   async leaderboard(howMany = 10) {
     if (!this.db) return { ok: false, message: "Not connected", rows: [] };
     const { data, error } = await this.db.from("profiles")
@@ -111,7 +109,7 @@ const online = {
   },
 };
 
-// Supabase's error messages, in plain words
+// Turns Supabase errors into short player-facing messages
 function niceError(error) {
   const m = (error.message || "").toLowerCase();
   if (m.includes("invalid login")) return "Wrong username or password";

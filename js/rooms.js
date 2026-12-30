@@ -1,23 +1,20 @@
-// ======================================================================
-// rooms.js - what's in each room  (objectLoadKitchen etc. in gameStates.py)
-// A room is: { name, background, platforms, props }
-// To move something, change its x and y. A prop sits on top of a surface
-// when its y = the surface's y - (the prop's picture height x scale).
-// ======================================================================
+// Room layouts for each level.
+// A room is { name, background, platforms, props }. Positions are in canvas pixels.
+// platformI is an invisible platform, used for surfaces painted into the background.
 
-const prop = (name) => loadImage("Props/" + name + ".png");   // small helper: prop("Fridge") loads Props/Fridge.png
+const prop = (name) => loadImage("props/" + name + ".png");
 
 async function loadKitchen() {
   //            image                       x     y   scale
   const platforms = [
-    new Platform(await prop("platformI"),      128,  624, 4),   // left windowsill (invisible shelf)
-    new Platform(await prop("platformI"),      992,  624, 4),   // right windowsill (invisible shelf)
-    ...await furniture("Fridge",         401,  444, 4),   // Fridge
-    ...await furniture("Cupboard1",      644,  686, 4),   // Cupboard1
-    ...await furniture("Cupboard1",      928,  684, 4),   // Cupboard1
-    ...await furniture("diningTable",    814,  753, 4),   // diningTable
-    ...await furniture("Stove",           84,  684, 4),   // Stove
-    ...await furniture("WallShelfLong",  640,  444, 4),   // WallShelfLong
+    new Platform(await prop("platformI"),      128,  624, 4),   // left windowsill
+    new Platform(await prop("platformI"),      992,  624, 4),   // right windowsill
+    ...await furniture("Fridge",         401,  444, 4),
+    ...await furniture("Cupboard1",      644,  686, 4),
+    ...await furniture("Cupboard1",      928,  684, 4),
+    ...await furniture("diningTable",    814,  753, 4),
+    ...await furniture("Stove",           84,  684, 4),
+    ...await furniture("WallShelfLong",  640,  444, 4),
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -33,11 +30,11 @@ async function loadKitchen() {
 async function loadLounge() {
   //            image                       x     y   scale
   const platforms = [
-    new Platform(await prop("platformI"),       24,  768, 5.71),   // invisible: the top of TVStand in the background
-    ...await furniture("CoatRack",       970,  519, 4),   // CoatRack
-    ...await furniture("CatTreePink",   1111,  454, 4),   // CatTreePink
-    new Platform(await prop("platformI"),      431,  654, 7.71),   // invisible: the top of SofaGreen in the background
-    new Platform(await prop("platformI"),      534,  835, 4.8),   // invisible: the top of the thing you painted in the background
+    new Platform(await prop("platformI"),       24,  768, 5.71),   // top of the TVStand in the background art
+    ...await furniture("CoatRack",       970,  519, 4),
+    ...await furniture("CatTreePink",   1111,  454, 4),
+    new Platform(await prop("platformI"),      431,  654, 7.71),   // top of the SofaGreen in the background art
+    new Platform(await prop("platformI"),      534,  835, 4.8),   // surface in the background art
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -52,12 +49,12 @@ async function loadLounge() {
 async function loadBedroom() {
   //            image                       x     y   scale
   const platforms = [
-    ...await furniture("TallBookcaseDark",   14,  478, 4),   // TallBookcaseDark
-    ...await furniture("DresserDark",   1035,  683, 4),   // DresserDark
-    ...await furniture("Bed",            456,  764, 4.82),   // Bed
-    ...await furniture("BeanBag",        122,  833, 4),   // BeanBag
-    new Platform(await prop("platformI"),       86,  442, 6.34),   // invisible: the top of the thing you painted in the background
-    new Platform(await prop("platformI"),      872,  445, 6.34),   // invisible: the top of the thing you painted in the background
+    ...await furniture("TallBookcaseDark",   14,  478, 4),
+    ...await furniture("DresserDark",   1035,  683, 4),
+    ...await furniture("Bed",            456,  764, 4.82),
+    ...await furniture("BeanBag",        122,  833, 4),
+    new Platform(await prop("platformI"),       86,  442, 6.34),   // surface in the background art
+    new Platform(await prop("platformI"),      872,  445, 6.34),   // surface in the background art
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -73,11 +70,11 @@ async function loadBedroom() {
 async function loadBathroom() {
   //            image                       x     y   scale
   const platforms = [
-    new Platform(await prop("platformI"),      941,  772, 6.29),   // invisible: the top of Bathtub in the background
-    ...await furniture("Sink",           600,  659, 4),   // Sink
-    ...await furniture("WallShelfLongWhite",  132,  476, 4),   // WallShelfLongWhite
-    ...await furniture("WallShelfLongWhite",  912,  476, 4),   // WallShelfLongWhite
-    ...await furniture("WashingMachine",   63,  684, 4),   // WashingMachine
+    new Platform(await prop("platformI"),      941,  772, 6.29),   // top of the Bathtub in the background art
+    ...await furniture("Sink",           600,  659, 4),
+    ...await furniture("WallShelfLongWhite",  132,  476, 4),
+    ...await furniture("WallShelfLongWhite",  912,  476, 4),
+    ...await furniture("WashingMachine",   63,  684, 4),
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -91,18 +88,19 @@ async function loadBathroom() {
   return { name: "Bathroom", background: await loadImage("images/bathroomBackground01.png"), platforms, props };
 }
 
-// All four rooms in order, like your backgroundList in gameStates.py.
-async function loadAllRooms() {
+// ---------- Level 1: the house ----------
+async function loadHouseRooms() {
   return [await loadKitchen(), await loadLounge(), await loadBedroom(), await loadBathroom()];
 }
 
-// ---------------- LEVEL 2 ----------------
+// ---------- Level 2: the garden ----------
+
 async function loadGarden() {
   //            image                       x     y   scale
   const platforms = [
-    ...await furniture("Barrel",        1194,  729, 4),   // Barrel
-    ...await furniture("SunLoungerRed",  420,  709, 5.43),   // SunLoungerRed
-    ...await furniture("SunLoungerBlue",  652,  764, 5.32),   // SunLoungerBlue
+    ...await furniture("Barrel",        1194,  729, 4),
+    ...await furniture("SunLoungerRed",  420,  709, 5.43),
+    ...await furniture("SunLoungerBlue",  652,  764, 5.32),
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -117,9 +115,9 @@ async function loadGarden() {
 async function loadPlayArea() {
   //            image                       x     y   scale
   const platforms = [
-    ...await furniture("Bench",          904,  722, 4),   // Bench
-    ...await furniture("SwingSet",       392,  510, 4),   // SwingSet
-    new Platform(await prop("platformI"),       54,  864, 11.49),   // invisible: the top of the thing you painted in the background
+    ...await furniture("Bench",          904,  722, 4),
+    ...await furniture("SwingSet",       392,  510, 4),
+    new Platform(await prop("platformI"),       54,  864, 11.49),   // surface in the background art
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -134,8 +132,8 @@ async function loadPlayArea() {
 async function loadBBQGarden() {
   //            image                       x     y   scale
   const platforms = [
-    ...await furniture("Wheelbarrow",     36,  743, 4),   // Wheelbarrow
-    ...await furniture("TreeStump",      397,  763, 4),   // TreeStump
+    ...await furniture("Wheelbarrow",     36,  743, 4),
+    ...await furniture("TreeStump",      397,  763, 4),
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -151,7 +149,7 @@ async function loadBBQGarden() {
 async function loadGreenhouse() {
   //            image                       x     y   scale
   const platforms = [
-    ...await furniture("PlanterBox",     519,  684, 6.15),   // PlanterBox
+    ...await furniture("PlanterBox",     519,  684, 6.15),
   ];
   //        image                       broken image                  x     y   scale  sound   points  type   weight
   const props = [
@@ -162,12 +160,11 @@ async function loadGreenhouse() {
   return { name: "Greenhouse", background: await loadImage("images/greenhouseBackground.png"), platforms, props };
 }
 
-// Level 2: three gardens and a greenhouse
-async function loadLevel2Rooms() {
+async function loadGardenRooms() {
   return [await loadGarden(), await loadPlayArea(), await loadBBQGarden(), await loadGreenhouse()];
 }
 
-// Un-smash everything, ready for a new game.
+// Restores every prop for a new game.
 function fixAllProps(rooms) {
   for (const room of rooms) {
     for (const p of room.props) p.reset();

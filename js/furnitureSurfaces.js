@@ -1,14 +1,8 @@
-// ======================================================================
-// furnitureSurfaces.js - where the cat can stand on each piece of furniture
-//
-// A furniture picture is just scenery now. The cat stands on invisible platforms
-// (like platformI) placed on the flat parts: the bed of a sun lounger, a table top,
-// each level of a cat tree. So the cat no longer floats over the top of the whole picture.
-//
-// Each piece has a list of surfaces: [left, right, top], in the picture's own pixels
-// (before it is scaled up). A piece that isn't in the list gets one surface along its whole top,
-// like before.
-// ======================================================================
+// Standable surfaces for furniture images.
+// Furniture is drawn as scenery, and the cat stands on invisible platforms placed on its flat
+// parts (a table top, the bed of a sun lounger, each level of a cat tree).
+// Each entry is a list of [left, right, top] in the image's own pixels, before scaling.
+// Furniture not listed here gets a single surface along its whole top.
 
 const FURNITURE_SURFACES = {
   AirHockeyTable:        [[0,100,0]],
@@ -270,33 +264,31 @@ const FURNITURE_SURFACES = {
   WorkBench:             [[0,110,0],[13,35,29],[75,85,33],[35,69,39],[85,99,39]],
 };
 
-// ---------- FURNITURE: the picture, plus invisible platforms on its surfaces ----------
-// The picture itself can't be stood on. It keeps its real place in drawX and drawY, and its
-// x is moved far off the screen, so landOnPlatforms and isOnShelf never find it.
+// The image itself isn't solid: it's drawn at drawX/drawY, and its x is moved off-screen
+// so the collision code never finds it.
 class FurniturePicture extends Platform {
   constructor(image, x, y, scale) {
     super(image, x, y, scale);
-    this.drawX = x;             // where it's really drawn
+    this.drawX = x;
     this.drawY = y;
-    this.x = -99999;            // nowhere near the cat
+    this.x = -99999;
   }
   draw() {
     ctx.drawImage(this.image, this.drawX, this.drawY, this.w, this.h);
   }
 }
 
-// Gives back a list: the picture first (so it's drawn behind everything), then one invisible
-// platform for each surface. Use it in a room with "...", which unpacks the list into the platforms:
+// Returns [image, ...one invisible platform per surface]. Spread it into a room's platforms:
 //   ...await furniture("SunLoungerRed", 420, 709, 5.43),
-let invisiblePlatform;          // platformI, loaded the first time it's needed
+let invisiblePlatform;
 async function furniture(name, x, y, scale) {
-  const image = await loadImage("Props/" + name + ".png");
-  if (!invisiblePlatform) invisiblePlatform = await loadImage("Props/platformI.png");
-  const surfaces = FURNITURE_SURFACES[name] || [[0, image.width, 0]];   // not listed: the whole top
+  const image = await loadImage("props/" + name + ".png");
+  if (!invisiblePlatform) invisiblePlatform = await loadImage("props/platformI.png");
+  const surfaces = FURNITURE_SURFACES[name] || [[0, image.width, 0]];
   const list = [new FurniturePicture(image, x, y, scale)];
   for (const [left, right, top] of surfaces) {
     const p = new Platform(invisiblePlatform, x + left * scale, y + top * scale, scale);
-    p.w = (right - left) * scale;     // as wide as the surface
+    p.w = (right - left) * scale;
     list.push(p);
   }
   return list;

@@ -1,8 +1,13 @@
-# Things that stay on this computer and don't go on GitHub (or the website)
-art-samples/
-my-art/
-screenshots/
-*.mdp
+# OS files
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Editor settings
+.vscode/
+
+# Local art workspace
+my-art/
+art-samples/
+screenshots/
+*.mdp

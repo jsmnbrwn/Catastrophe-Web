@@ -1,37 +1,35 @@
--- ======================================================================
--- setup.sql - the CATastrophe database (like the tables in your NEA's SQL database)
--- Paste ALL of this into Supabase: SQL Editor -> New query -> Run. You only do this once.
--- ======================================================================
+-- CATastrophe database schema.
+-- Run once in the Supabase SQL editor.
 
--- One row per player. "id" is the account Supabase makes when you sign up.
+-- One row per player, keyed by their Supabase Auth user id.
 create table if not exists public.profiles (
   id         uuid primary key references auth.users (id) on delete cascade,
   username   text not null unique
              check (char_length(username) between 3 and 16 and username ~ '^[A-Za-z0-9_]+$'),
   best_score integer not null default 0 check (best_score >= 0),
   skin       text    not null default 'White',
-  unlocked   integer not null default 1 check (unlocked >= 1),   -- how many levels are open
+  unlocked   integer not null default 1 check (unlocked >= 1),   -- number of playable levels
   created_at timestamptz not null default now()
 );
 
--- Row Level Security: the table is locked, and these rules are the only ways in.
+-- Row Level Security: only the policies below allow access.
 alter table public.profiles enable row level security;
 
--- Anyone (even when not logged in) can READ usernames and scores: that's the leaderboard.
+-- Public read access for the leaderboard.
 drop policy if exists "Anyone can read profiles" on public.profiles;
 create policy "Anyone can read profiles" on public.profiles
   for select using (true);
 
--- You can only CHANGE your own row (your best score, skin and levels).
+-- Players can only update their own row.
 drop policy if exists "You can update your own profile" on public.profiles;
 create policy "You can update your own profile" on public.profiles
   for update using (auth.uid() = id) with check (auth.uid() = id);
 
-revoke insert, update, delete on public.profiles from anon, authenticated;   -- take away everything first
+revoke insert, update, delete on public.profiles from anon, authenticated;
 grant select on public.profiles to anon, authenticated;
-grant update (best_score, skin, unlocked) on public.profiles to authenticated;   -- not the username or id
+grant update (best_score, skin, unlocked) on public.profiles to authenticated;   -- usernames are fixed
 
--- When someone signs up, make their profile row for them, with the username they chose.
+-- Create the profile row on sign-up, using the username passed in the sign-up metadata.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
